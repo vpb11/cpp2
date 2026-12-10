@@ -1,0 +1,24 @@
+{
+  "name": "cpp_assi_2",
+  "module": "index.ts",
+  "type": "module",
+  "private": true,
+  "devDependencies": {
+    "@types/bun": "latest",
+    "drizzle-kit": "^1.0.0-rc.5",
+    "tsx": "^4.23.15"
+  },
+  "peerDependencies": {
+    "typescript": "^5"
+  },
+  "dependencies": {
+    "@types/node": "^26.6.6",
+    "better-auth": "^1.7.30",
+    "dotenv": "^18.0.10",
+    "drizzle-orm": "^1.0.0-rc.5",
+    "hono": "^5.0.0",
+    "pocketbase": "^0.29.0",
+    "pocketbase-better-auth": "^1.0.16",
+    "postgres": "^4.1.1"
+  }
+}
