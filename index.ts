@@ -1,66 +1,119 @@
+import { supabase } from "./common/supabase-client";
 import { Hono } from "hono";
 import { auth } from "./common/auth/auth";
 import { cors } from "hono/cors";
 
-
-//--------------------------------------------------------
-//                    Type Interfaces
-//--------------------------------------------------------
-interface task {
-    id?: string,
-    title: string,
-    content: string,
-    deadline: string
-};
-
-
-
-const api = new Hono;
-
+const api = new Hono<{
+  Variables: {
+    user: typeof auth.$Infer.Session.user;
+    session: typeof auth.$Infer.Session.session;
+  };
+}>();
 
 //--------------------------------------------------------
 //                      CORS Config
 //--------------------------------------------------------
 api.use(
-    "/api/auth/*",
-    cors({
-        origin: "*",
-        credentials: true,
-    }),
+  "/api/*",
+  cors({
+    origin: (origin) => origin, // allow any origin (echoed back so cookies work)
+    credentials: true,
+  }),
 );
-
 
 //--------------------------------------------------------
 //                    Better-Auth Routes
 //--------------------------------------------------------
 api.all("/api/auth/*", (c) => auth.handler(c.req.raw));
 
+//--------------------------------------------------------
+//                 Better-Auth Middleware
+//--------------------------------------------------------
+api.use("/api/tasks/*", async (c, next) => {
+  const session = await auth.api.getSession({ headers: c.req.raw.headers });
 
+  if (!session) {
+    return c.json({ msg: "Unauthorized" }, 401);
+  }
 
-
-
+  c.set("user", session.user);
+  c.set("session", session.session);
+  await next();
+});
 
 //--------------------------------------------------------
 //               Application Backend Routes
 //--------------------------------------------------------
-api.get("/api/tasks", (c) => {
-    
-    return c.json({})
-})
 
-api.get("/api/tasks/:id", (c) => {
+//Create task
+api.post("/api/tasks", async (c) => {
+  const body = await c.req.json<{ content: string }>();
 
-    return c.json({})
-})
+  const task = {
+    userID: c.get("user").id,
+    completed: false,
+    synced: true,
+    content: await body.content,
+  };
 
-api.post("/api/tasks/", (c) => {
+  const { data, error } = await supabase
+    .from("todo")
+    .insert(task)
+    .select()
+    .single();
 
-    return c.json({})
-})
+  if (error) {
+    console.error(error);
+    return c.json({ msg: "There has been error!" }, 500);
+  } else {
+    return c.json(data, 201);
+  }
+});
 
-api.delete("/api/tasks/:id", (c) => {
+//Get all tasks
+api.get("/api/tasks", async (c) => {
+  const { data, error } = await supabase
+    .from("todo")
+    .select("*")
+    .eq("userID", c.get("user").id);
 
-    return c.json({})
-})
+  if (error) {
+    console.error(error);
+    return c.json({ msg: "There has been error!" }, 500);
+  } else {
+    return c.json(data, 201);
+  }
+});
+
+//Get specific task
+api.get("/api/tasks/:id", async (c) => {
+   const { data, error } = await supabase
+    .from("todo")
+    .select("*")
+    .eq("userID", c.get("user").id).eq("id", c.req.param("id"));
+
+  if (error) {
+    console.error(error);
+    return c.json({ msg: "There has been error!" }, 500);
+  } else {
+    return c.json(data, 201);
+  }
+});
+
+//Delete a task
+api.delete("/api/tasks/:id", async (c) => {
+  const { data, error } = await supabase
+    .from("todo")
+    .delete()
+    .eq("userID", c.get("user").id).eq("id", c.req.param("id"))
+    .select();
+
+  if (error) {
+    console.error(error);
+    return c.json({ msg: "There has been error!" }, 500);
+  } else {
+    return c.json(data, 201);
+  }
+});
 
 export default api;

@@ -1,15 +1,13 @@
 import { betterAuth } from "better-auth";
-import { pocketBaseAdapter } from "pocketbase-better-auth";
-import PocketBase from "pocketbase";
-
-const pb = new PocketBase("http://127.0.0.1:8090");
-await pb.admins.authWithPassword("jackramsay770@gmail.com", "Passw0rd1!");
+import process from "node:process";
+import { Pool } from "pg";
 
 export const auth = betterAuth({
-  database: pocketBaseAdapter({
-    pb,
-    usePlural: false, // IMPORTANT: Use false to match the singular schema names (user, session, account, verification)
-    debugLogs: false, // set true for verbose logs
+  database: new Pool({
+    connectionString: process.env.SUPABASE_DIRECT!, //Direct connection string postgress
   }),
-  emailAndPassword: { enabled: true },
+  emailAndPassword: {
+    enabled: true,
+  },
+  trustedOrigins: ["http://*.*", "https://*.*"], //Allowing all origins
 });
