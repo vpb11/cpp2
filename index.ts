@@ -16,11 +16,10 @@ const api = new Hono<{
 api.use(
   "*",
   cors({
-    origin: (origin) => origin, // allow any origin (echoed back so cookies work)
-    credentials: true,
-  }),
-);
-
+    origin: (origin) => origin, //Allowing any orign, this simply takes  
+    credentials: true,          //req origin and sets cors to accept,
+  }),                           // this is needed since Tauri changes
+);                              //depending on device ran on.
 
 //--------------------------------------------------------
 //                    Better-Auth Routes
@@ -114,6 +113,25 @@ api.delete("/api/tasks/:id", async (c) => {
   const { data, error } = await supabase
     .from("todo")
     .delete()
+    .eq("userID", c.get("user").id)
+    .eq("id", c.req.param("id"))
+    .select();
+
+  if (error) {
+    console.error(error);
+    return c.json({ msg: "There has been error!" }, 500);
+  } else {
+    return c.json(data, 201);
+  }
+});
+
+//Update a task
+api.patch("/api/tasks/:id", async (c) => {
+  const body = await c.req.json<{ completed: boolean }>();
+
+  const { data, error } = await supabase
+    .from("todo")
+    .update({ completed: body.completed })
     .eq("userID", c.get("user").id)
     .eq("id", c.req.param("id"))
     .select();

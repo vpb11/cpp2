@@ -5,8 +5,11 @@ import { Link } from "wouter";
 
 const Account = () => {
   const { data } = authClient.useSession();
+
+  //Is the remote backend API reachable???
   const [reachable, setReachable] = useState(false);
 
+  //Check that the backend health check can be reached
   useEffect(() => {
     axios
       .get("http://localhost:3000/health-check")

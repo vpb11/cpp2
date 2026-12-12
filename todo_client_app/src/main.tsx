@@ -1,6 +1,6 @@
 import ReactDOM from "react-dom/client";
 import { Redirect, Route, useLocation } from "wouter";
-import Overview from "./pages/overview";
+import Overview, { Completed } from "./pages/overview";
 import Account from "./pages/account";
 import "./global.css";
 import { Login, Register } from "./pages/authpages";
@@ -19,6 +19,7 @@ ReactDOM.createRoot(document.getElementById("root") as HTMLElement).render(
   <main className="p-8 bg-neutral-900 text-neutral-300 h-screen w-screen">
     <AuthRedirect />
     <Route path="/" component={Overview} />
+    <Route path="/completed" component={Completed} />
     <Route path="/account" component={Account} />
     <Route path="/auth/login" component={Login} />
     <Route path="/auth/register" component={Register} />
