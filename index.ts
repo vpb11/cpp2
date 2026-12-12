@@ -14,12 +14,13 @@ const api = new Hono<{
 //                      CORS Config
 //--------------------------------------------------------
 api.use(
-  "/api/*",
+  "*",
   cors({
     origin: (origin) => origin, // allow any origin (echoed back so cookies work)
     credentials: true,
   }),
 );
+
 
 //--------------------------------------------------------
 //                    Better-Auth Routes
@@ -44,6 +45,13 @@ api.use("/api/tasks/*", async (c, next) => {
 //--------------------------------------------------------
 //               Application Backend Routes
 //--------------------------------------------------------
+
+//THIS IS IMPORTANT, the client applications will ping this to
+//check if they A - have a network connection and B - that the
+//backend is online.
+api.get("/health-check", (c) => {
+  return c.json({ msg: "Ok" }, 200);
+});
 
 //Create task
 api.post("/api/tasks", async (c) => {
@@ -87,10 +95,11 @@ api.get("/api/tasks", async (c) => {
 
 //Get specific task
 api.get("/api/tasks/:id", async (c) => {
-   const { data, error } = await supabase
+  const { data, error } = await supabase
     .from("todo")
     .select("*")
-    .eq("userID", c.get("user").id).eq("id", c.req.param("id"));
+    .eq("userID", c.get("user").id)
+    .eq("id", c.req.param("id"));
 
   if (error) {
     console.error(error);
@@ -105,7 +114,8 @@ api.delete("/api/tasks/:id", async (c) => {
   const { data, error } = await supabase
     .from("todo")
     .delete()
-    .eq("userID", c.get("user").id).eq("id", c.req.param("id"))
+    .eq("userID", c.get("user").id)
+    .eq("id", c.req.param("id"))
     .select();
 
   if (error) {
