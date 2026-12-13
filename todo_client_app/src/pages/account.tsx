@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import axios from "axios";
 import { authClient } from "../auth/auth-client";
 import { Link } from "wouter";
+import remote_api from "../../common/todo_management";
 
 const Account = () => {
   const { data } = authClient.useSession();
@@ -10,11 +10,13 @@ const Account = () => {
   const [reachable, setReachable] = useState(false);
 
   //Check that the backend health check can be reached
+  const healthCheck = async () => {
+    const resp = await remote_api.health_check.ping();
+    setReachable(resp);
+  };
+
   useEffect(() => {
-    axios
-      .get("http://localhost:3000/health-check")
-      .then(() => setReachable(true))
-      .catch(() => setReachable(false));
+    healthCheck();
   }, []);
 
   return (
@@ -54,7 +56,7 @@ const Account = () => {
           Overview
         </Link>
         <Link
-          href="/"
+          href="/completed"
           className="flex flex-col items-center justify-center h-full text-sm font-medium text-neutral-400 hover:text-neutral-100 hover:bg-neutral-700 transition-colors"
         >
           Completed

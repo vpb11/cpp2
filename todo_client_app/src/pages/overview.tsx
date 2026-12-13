@@ -125,6 +125,27 @@ const Completed = () => {
           </li>
         ))}
       </ul>
+
+      <div className="absolute bottom-0 left-0 bg-neutral-800 border-t-1 border-neutral-700 w-screen h-25 grid grid-cols-3 items-center">
+        <Link
+          href="/"
+          className="flex flex-col items-center justify-center h-full text-sm font-medium text-neutral-400 hover:text-neutral-100 hover:bg-neutral-700 transition-colors"
+        >
+          Overview
+        </Link>
+        <Link
+          href="/completed"
+          className="flex flex-col items-center justify-center h-full text-sm font-medium text-neutral-100 hover:text-neutral-100 hover:bg-neutral-700 transition-colors"
+        >
+          Completed
+        </Link>
+        <Link
+          href="/account"
+          className="flex flex-col text-neutral-400 items-center justify-center h-full text-sm font-medium hover:text-neutral-100 hover:bg-neutral-700 transition-colors"
+        >
+          Account
+        </Link>
+      </div>
     </div>
   );
 };

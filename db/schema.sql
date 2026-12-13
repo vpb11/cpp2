@@ -52,20 +52,6 @@ create table if not exists "verification" (
 );
 create index if not exists verification_identifier_idx on "verification"("identifier");
 
---------------------------------------------------------
---                   Application tables
---------------------------------------------------------
-create table if not exists "task" (
-  "id"        uuid primary key default gen_random_uuid(),
-  "userId"    text not null references "user"("id") on delete cascade,
-  "title"     text not null,
-  "content"   text not null default '',
-  "done"      boolean not null default false,
-  "deadline"  timestamptz,
-  "createdAt" timestamptz not null default now(),
-  "updatedAt" timestamptz not null default now()
-);
-create index if not exists task_user_id_idx on "task"("userId", "createdAt" desc);
 
 create or replace function set_updated_at() returns trigger as $$
 begin
@@ -74,10 +60,6 @@ begin
 end;
 $$ language plpgsql;
 
-drop trigger if exists task_set_updated_at on "task";
-create trigger task_set_updated_at
-  before update on "task"
-  for each row execute function set_updated_at();
 
 -- The backend talks to Postgres directly / with the secret key, so lock these
 -- tables against Supabase's public (anon/authenticated) REST API.
@@ -85,4 +67,3 @@ alter table "user"         enable row level security;
 alter table "session"      enable row level security;
 alter table "account"      enable row level security;
 alter table "verification" enable row level security;
-alter table "task"         enable row level security;
