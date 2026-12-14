@@ -49,7 +49,7 @@ api.use("/api/tasks/*", async (c, next) => {
 //check if they A - have a network connection and B - that the
 //backend is online.
 api.get("/health-check", (c) => {
-  return c.json({ msg: "Ok" }, 200);
+  return c.json({ state: true }, 200);
 });
 
 //Create task

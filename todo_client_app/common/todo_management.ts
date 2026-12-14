@@ -11,8 +11,13 @@ export type Todo = {
 
 const remote_api_client = axios.create({
   baseURL: "http://localhost:3000",
-  //Retrive barer token from local storage, this updates on each backend Better-auth checkin...
-  headers: { Authorization: `Bearer ${localStorage.getItem("bearer_token")}` },
+});
+
+//Retrive barer token from local storage on every request, since it updates on
+//each backend Better-auth checkin (reading it once at import goes stale).
+remote_api_client.interceptors.request.use((config) => {
+  config.headers.Authorization = `Bearer ${localStorage.getItem("bearer_token")}`;
+  return config;
 });
 
 const remote_api = {
@@ -22,10 +27,10 @@ const remote_api = {
       await remote_api_client
         .get("/health-check")
         .then(() => {
-          reachable == true;
+          reachable = true;
         })
         .catch(() => {
-          reachable == false;
+          reachable = false;
         });
       return reachable;
     },
